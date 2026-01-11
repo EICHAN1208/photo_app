@@ -13,6 +13,10 @@
       <% if photo.image.attached? %>
         <%= image_tag photo.image, alt: photo.title %>
       <% end %>
+
+      <% if oauth_access_token.present? %>
+        <%= button_to "ツイートする", tweets_path(photo_id: photo.id), method: :post, form: { data: { turbo: false } } %>
+      <% end %>
     </article>
   <% end %>
 </main>

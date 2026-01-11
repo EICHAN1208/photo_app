@@ -70,6 +70,22 @@ RSpec.describe "Photos", type: :request do
     expect(response.body).to include("OAuth認可ページへ")
   end
 
+  it "アクセストークンがある場合はツイートボタンが表示される" do
+    user = User.create!(email: "owner@example.com", password: "password123")
+    photo = Photo.new(title: "ツイート対象", user: user)
+    attach_image(photo, name: "tweet.jpg")
+    photo.save!
+
+    post session_path, params: { email: "owner@example.com", password: "password123" }
+    get photos_path
+
+    expect(response.body).not_to include("ツイートする")
+
+    get photos_path, headers: { "rack.session" => { user_id: user.id, oauth_access_token: "token" } }
+
+    expect(response.body).to include("ツイートする")
+  end
+
   it "写真をアップロードできる" do
     user = User.create!(email: "owner@example.com", password: "password123")
     post session_path, params: { email: "owner@example.com", password: "password123" }
