@@ -13,4 +13,5 @@ Rails.application.routes.draw do
 
   resource :session, only: [ :new, :create, :destroy ]
   resources :photos, only: [ :index, :new, :create ]
+  get "oauth/callback", to: "oauth#callback"
 end
