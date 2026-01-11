@@ -53,6 +53,23 @@ RSpec.describe "Photos", type: :request do
     expect(newer_index).to be < older_index
   end
 
+  it "OAuth認可ページへのリンクを表示する" do
+    User.create!(email: "owner@example.com", password: "password123")
+    post session_path, params: { email: "owner@example.com", password: "password123" }
+
+    get photos_path
+
+    expected_url = "http://unifa-recruit-my-tweet-app.ap-northeast-1.elasticbeanstalk.com/oauth/authorize" \
+                   "?client_id=uMhnGczNXsaJDVCTCV3r19CcCokdzmrk2IgmLYiVLPs" \
+                   "&response_type=code" \
+                   "&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback" \
+                   "&scope=write_tweet"
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(expected_url)
+    expect(response.body).to include("OAuth認可ページへ")
+  end
+
   it "写真をアップロードできる" do
     user = User.create!(email: "owner@example.com", password: "password123")
     post session_path, params: { email: "owner@example.com", password: "password123" }

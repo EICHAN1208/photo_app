@@ -4,6 +4,7 @@
   <div class="photos-actions">
     <%= link_to "写真アップロード", new_photo_path %>
     <%= link_to "ログアウト", session_path, data: { turbo_method: :delete } %>
+    <%= link_to "OAuth認可ページへ", oauth_authorize_url %>
   </div>
 
   <% @photos.each do |photo| %>
