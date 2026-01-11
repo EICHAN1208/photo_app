@@ -13,7 +13,7 @@ class SessionsController < ApplicationController
 
     if @errors.any?
       @email = email
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
       return
     end
 
@@ -24,7 +24,7 @@ class SessionsController < ApplicationController
     else
       @errors << "メールアドレスまたはパスワードが正しくありません。"
       @email = email
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 end
