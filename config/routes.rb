@@ -11,6 +11,6 @@ Rails.application.routes.draw do
 
   root "sessions#new"
 
-  resource :session, only: [ :new, :create ]
-  resources :photos, only: [ :index ]
+  resource :session, only: [ :new, :create, :destroy ]
+  resources :photos, only: [ :index, :new, :create ]
 end

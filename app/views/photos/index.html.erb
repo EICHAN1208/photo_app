@@ -1,3 +1,17 @@
 <main class="photos">
   <h1>写真一覧</h1>
+
+  <div class="photos-actions">
+    <%= link_to "写真アップロード", new_photo_path %>
+    <%= link_to "ログアウト", session_path, data: { turbo_method: :delete } %>
+  </div>
+
+  <% @photos.each do |photo| %>
+    <article class="photo-card">
+      <h2><%= photo.title %></h2>
+      <% if photo.image.attached? %>
+        <%= image_tag photo.image, alt: photo.title %>
+      <% end %>
+    </article>
+  <% end %>
 </main>
