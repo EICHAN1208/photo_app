@@ -7,6 +7,18 @@ RSpec.describe "Photos", type: :request do
     )
   end
 
+  def with_uploaded_image
+    file = Tempfile.new([ "upload", ".jpg" ])
+    file.binmode
+    file.write("fake image")
+    file.rewind
+    uploaded = Rack::Test::UploadedFile.new(file.path, "image/jpeg")
+    yield uploaded
+  ensure
+    file.close
+    file.unlink
+  end
+
   it "未ログイン時はログイン画面へリダイレクトする" do
     get photos_path
     expect(response).to redirect_to(new_session_path)
@@ -39,5 +51,58 @@ RSpec.describe "Photos", type: :request do
     newer_index = response.body.index("新しい写真")
     older_index = response.body.index("古い写真")
     expect(newer_index).to be < older_index
+  end
+
+  it "写真をアップロードできる" do
+    user = User.create!(email: "owner@example.com", password: "password123")
+    post session_path, params: { email: "owner@example.com", password: "password123" }
+
+    with_uploaded_image do |uploaded|
+      post photos_path, params: { photo: { title: "新しい写真", image: uploaded } }
+    end
+
+    expect(response).to redirect_to(photos_path)
+    expect(Photo.count).to eq(1)
+    photo = Photo.last
+    expect(photo.title).to eq("新しい写真")
+    expect(photo.user).to eq(user)
+    expect(photo.image).to be_attached
+  end
+
+  it "タイトル未入力はエラーになる" do
+    User.create!(email: "owner@example.com", password: "password123")
+    post session_path, params: { email: "owner@example.com", password: "password123" }
+
+    with_uploaded_image do |uploaded|
+      post photos_path, params: { photo: { title: "", image: uploaded } }
+    end
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("タイトルを入力してください")
+    expect(Photo.count).to eq(0)
+  end
+
+  it "画像未入力はエラーになる" do
+    User.create!(email: "owner@example.com", password: "password123")
+    post session_path, params: { email: "owner@example.com", password: "password123" }
+
+    post photos_path, params: { photo: { title: "新しい写真" } }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("画像を入力してください")
+    expect(Photo.count).to eq(0)
+  end
+
+  it "タイトルが30文字を超えるとエラーになる" do
+    User.create!(email: "owner@example.com", password: "password123")
+    post session_path, params: { email: "owner@example.com", password: "password123" }
+
+    with_uploaded_image do |uploaded|
+      post photos_path, params: { photo: { title: "a" * 31, image: uploaded } }
+    end
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("タイトルは30文字以内で入力してください")
+    expect(Photo.count).to eq(0)
   end
 end

@@ -6,5 +6,22 @@ class PhotosController < ApplicationController
   end
 
   def new
+    @photo = Photo.new
+  end
+
+  def create
+    @photo = current_user.photos.new(photo_params)
+
+    if @photo.save
+      redirect_to photos_path
+    else
+      render :new, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def photo_params
+    params.require(:photo).permit(:title, :image)
   end
 end
